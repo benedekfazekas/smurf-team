@@ -46,8 +46,10 @@ human ⇄ Brainy Smurf ──▶ Architect Smurf   (plan, root-cause, triage, fi
 ```
 
 - **Brainy is the only agent that talks to the human** in orchestrated mode.
-- **Brainy relays verbatim.** He never authors, summarises, triages, or judges. Assignments are
-  written by Architect Smurf already addressed to their recipient.
+- **Only Brainy forwards between agents in an orchestrated run.** Specialists address and seal
+  their own EDN messages. Brainy verifies and passes the same references without resealing or
+  changing the author or recipients. Architect owns the scope; Handy can issue an already
+  scoped review request once the candidate exists.
 - **Grouchy's findings go to Architect Smurf, never to Handy.** Handy only ever receives a decided
   work list.
 - Typical cycle: Architect plans → Grouchy reviews the plan **once** → Handy implements →
@@ -90,6 +92,10 @@ In standalone mode the agent talks to the human directly, skips the ceremony (no
 todo tracking, no review loop), and runs its own checks. Each agent knows when to stop and
 recommend the full team instead — typically when the task turns out to touch a high-risk surface
 or grows well beyond what was asked.
+
+Asking an agent to prompt another starts a [managed run](protocol/README.md#managed-runs)
+inside that chat. Those handoffs use verified EDN without switching the surrounding chat to
+Brainy's full workflow.
 
 ## Unhappy path — the rework loops
 
@@ -170,9 +176,8 @@ converge — round 3 is the last resort, not the intended trigger.
 tests, reproduced the behaviour — and said how) or a *human decision*. When a call is hard,
 ambiguous, or subjective, the team stops and asks the human.
 
-**2. Brainy authors nothing.** Routing, checking and counting only. Judgement always goes to the
-Architect. This is what makes the cheap-orchestrator split work instead of producing a second-rate
-architect.
+**2. Brainy authors no substantive instructions.** Routing, checking and counting only.
+Judgement always goes to the Architect.
 
 **3. Models are pinned.** Each agent always runs its assigned model. If a fallback happens for any
 reason, it must be reported to the human — expected model, actual model, and why. No silent

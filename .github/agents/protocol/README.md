@@ -1,8 +1,85 @@
 # Smurf Team message protocol v1
 
-This protocol is opt-in for agent-orchestrated sessions, whether Brainy or a script
-routes the messages. Human-orchestrated sessions are unchanged. The entire message
-is EDN, including its body. The protocol defines handoffs, not a workflow engine.
+The entire message is EDN, including its body. The protocol defines handoffs,
+not a workflow engine.
+
+## Managed runs
+
+- **Brainy-led:** use EDN for every agent-to-agent handoff. Only Brainy
+  dispatches or forwards between agents. Specialists seal their own messages
+  for the intended recipients and return the references to Brainy, even when
+  Brainy is not in `:to`. Returning a reference to Brainy is not delivery to
+  its recipient.
+- **Human-led chat with delegation:** when the human asks one agent to prompt
+  another, that delegation starts a managed run. Its replies and follow-ups
+  stay in the same run. Human chat and requests made directly to an agent stay
+  in prose. Delegation does not start the full Brainy workflow. The
+  standalone coordinator dispatches its own briefs and receives replies
+  addressed to it; it does not forward messages between other agents.
+
+The coordinating agent creates `files/smurf-runs/<run-id>/` in the parent
+Copilot session directory and passes its absolute path. Use a fresh run ID
+for each new run; `:run` must equal the directory name. Do not guess the path
+from the child's session. If the path is unknown or inaccessible, stop the
+handoff. Deleting the parent session removes these local records.
+
+Use the project's `.github/agents/protocol/handoff.py` with Python 3.6+:
+
+```text
+python3 -B .github/agents/protocol/handoff.py seal RUN FILE --artifact ID [--revision N]
+python3 -B .github/agents/protocol/handoff.py seal RUN FILE
+python3 -B .github/agents/protocol/handoff.py verify RUN 'REF' --to AGENT [--from AUTHOR] [--reply-to 'REQUEST_REF']
+python3 -B .github/agents/protocol/handoff.py forward RUN 'REF' --by brainy-smurf --to AGENT --from AUTHOR [--reply-to 'REQUEST_REF']
+```
+
+`RUN` is the run directory and `FILE` is the source file to seal. Copy the
+original human request verbatim into a source artifact and link clarifications
+separately. A digest pins what was saved; it does not prove the text was copied
+accurately. `seal` copies exact bytes without overwriting existing objects and
+prints the full `#smurf/ref "..."`. Messages go to `messages/<id>.edn`; artifacts
+go to `artifacts/<id>@<revision>`, with revision 1 by default. Write drafts
+outside those two object directories; never edit a sealed object. IDs are
+unique within their kind in the run, apart from distinct artifact revisions.
+
+Before dispatching an authored brief, verify it for its intended recipient.
+To forward a specialist's message, Brainy runs `forward` with its actual
+recipient and expected author. This performs the same verification and
+returns the original reference, not a new message or file. Never add Brainy
+to `:to`, change `:from`, reseal, or create a wrapper just to route a message.
+The tool prompt contains the project root, absolute run path, complete message
+reference(s) with digest, and any round number as transport metadata. Tell
+the recipient to verify before acting and return sealed references. Do not
+repeat the brief in the tool prompt. The recipient verifies again, reads the
+verified file and its sources, and seals their own output. Return its
+reference (one per line if there are several), not a copy of the message.
+When collecting replies, check their author and use `--reply-to` where a
+specific reply link is expected. Brainy can use `verify` with the intended
+recipient to inspect a reply for coordination without waking that recipient.
+An invalid or inaccessible handoff blocks the affected work; report the
+diagnostic and ask its author to correct it. Do not fall back to a prose brief.
+
+Architect owns substantive scope and seals outgoing assignments for their
+final recipients during the turn that decides the work. Brainy can author
+routing-only requests for new Architect work with no existing handoff, not
+wrap or rewrite specialist messages. Grouchy's findings go straight to
+Architect through Brainy: plan findings or outstanding code findings prompt
+triage; code approval prompts the final gate. Findings never go to Handy.
+
+In Brainy-led runs, if Architect's implementation or rework brief calls for
+a review, Handy seals both the report to Architect and a separate
+`:review-assignment` to Grouchy. The review assignment replies to the report,
+pins the exact candidate as `:target`, and preserves Architect's review scope
+and any plan, sections, and acceptance criteria. Brainy runs the usual checks
+before relaying the request unchanged. An implementation report does not
+require a separate Architect turn before review; forward it when Architect
+needs it for a decision or bundle it with the findings for the Architect
+turn they trigger. Handy does not add a review when none was requested.
+
+`verify` and `forward` reuse the Python reader and schema validator and check
+dependencies in the run by kind, ID, revision and digest. Neither command
+dispatches agents, evaluates acceptance rules, or authenticates identities.
+`forward --by` checks the declared relay role, not the caller's identity;
+the Brainy-only dispatch rule is enforced by agent instructions.
 
 ## EDN subset
 
@@ -178,9 +255,13 @@ The absence rule passes, but the reviewer finds a semantic defect in the
 greeting. A simpler workflow could stop after the report and mechanical
 checks; the wire format does not require the remaining messages.
 
-[`examples/invalid/`](examples/invalid/) contains independent replacements for
-the indicated valid message, not a second run. Validate each at the listed
-layer using the valid directory as the source of dependencies:
+The same directory contains two standalone EDN reader cases, `mixed.edn` and
+`reordered.edn`. Neither is a protocol message.
+
+[`examples/invalid/`](examples/invalid/) contains invalid EDN reader cases and
+independent replacements for valid messages, not a second run. Use the valid
+directory as the source of message dependencies. Each case fails at the
+listed layer:
 
 | Fixture | Rejection |
 |---|---|
@@ -191,6 +272,64 @@ layer using the valid directory as the source of dependencies:
 | `findings-duplicate-member.edn` | Reader: duplicate set member |
 | `findings-unknown-severity.edn` | Body schema: unsupported finding severity |
 | `triage-unknown-outcome.edn` | Body schema: unsupported decision outcome |
+| `discard.edn`, `list.edn`, `symbol.edn`, `suffix.edn` | Reader: forbidden EDN forms |
+| `duplicate-map-key.edn` | Reader: structurally equal map keys |
+| `escape.edn` | Reader: forbidden Unicode escape |
+| `overflow.edn` | Reader: integer outside signed 64-bit range |
+| `tag.edn`, `tag-no-separator.edn` | Reader: unknown tag or missing separator |
+| `trailing.edn`, `unbalanced.edn` | Reader: trailing value or unmatched delimiter |
 
-The strict reader and schema checker are separate work. The spec and fixtures
-do not enable the protocol in installed agents.
+Both reader unit suites also use
+[`reader-cases.json`](examples/invalid/reader-cases.json), a list of invalid
+EDN input strings.
+
+## Reader checker
+
+Run `python3 .github/agents/protocol/read_edn.py FILE` to check the EDN subset.
+The checker uses `bb` if it is on `PATH`, otherwise it uses the standard-library
+Python 3.6+ reader. Pass `--python` to force the Python backend. Both are silent
+on success and exit nonzero with a diagnostic on failure. They read one EDN
+value; they do not check the message envelope or body schema or resolve
+references.
+
+Pass `--dump-json` for deterministic, typed JSON. Strings, booleans and `nil`
+become JSON strings, booleans and `null`. Other values become tagged arrays:
+`["int","42"]`, `["keyword","ns/name"]`, `["ref",kind,id,revision,digest]`,
+`["vector",items]`, `["set",items]`, or `["map",entries]`. Integers and
+reference revisions use decimal strings to preserve 64-bit precision.
+Map entries are key/value pairs. Sets and map keys sort by their compact JSON
+text in UTF-16 code-unit order.
+
+Run `python3 -B -m unittest discover -s tests -v` from the repository root
+to check the corpus and compare JSON dumps when Babashka is available.
+Run the Babashka unit suite with
+`bb --classpath .github/agents/protocol tests/read_edn_test.clj`.
+
+## Message validator
+
+Run `python3 -B .github/agents/protocol/validate_message.py FILE` to check a
+single message against the v1 envelope and core body schemas. It uses
+Babashka when available, otherwise standard-library Python 3.6+. Pass
+`--python` to force Python. Exit `0` is silent; exit `1` reports the first
+error on stderr. Reader failures have a line and column. Schema failures have
+an EDN path, for example `[:body :findings 2 :severity]`, with zero-based
+vector indices. For an invalid member of an unordered set, the path names the
+set itself. An unregistered namespaced type is reported as unsupported.
+
+[`message_schemas.edn`](message_schemas.edn) is the source for both validators.
+It uses a small Malli-style dialect: bare keywords name primitive checks;
+vectors describe closed maps, enums, typed collections, alternatives,
+nullable values, and tagged references with an optional kind. A map entry is
+`[key schema]` or `[key schema :optional]`; a bare keyword in the map's entry
+list expands a shared field group. Collections can specify `:min`, and
+vectors of records can specify `:distinct-by`. `:checks` applies additional
+schemas within the same message: `[source expected target then else?]` checks
+the target against `then` if the source equals `expected` (or exists for
+`:present`), or against `else` if supplied. `:rules` declares the positional
+operands or repeated child type for each rule operator.
+
+The validator does not resolve references, verify digests, evaluate
+acceptance rules, enforce approvals, or check relationships to other messages.
+For example, `review-wrong-digest.edn` passes schema validation but would fail
+reference resolution. The Python test suite runs valid and invalid examples
+for every core type against both backends when Babashka is available.

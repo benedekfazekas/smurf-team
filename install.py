@@ -27,6 +27,13 @@ FILES = [
     ".github/agents/handy-smurf.agent.md",
     ".github/agents/README.md",
     ".github/agents/session_cost.py",
+    ".github/agents/protocol/read_edn.py",
+    ".github/agents/protocol/read_edn.clj",
+    ".github/agents/protocol/message_schemas.edn",
+    ".github/agents/protocol/validate_message.py",
+    ".github/agents/protocol/validate_message.clj",
+    ".github/agents/protocol/handoff.py",
+    ".github/agents/protocol/README.md",
     ".github/skills/summarize-session/SKILL.md",
     ".github/instructions/caveman.instructions.md",
 ]

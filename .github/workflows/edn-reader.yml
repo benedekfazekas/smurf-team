@@ -1,0 +1,30 @@
+name: EDN reader
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  readers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: Install Babashka
+        env:
+          BB_VERSION: '1.13.230'
+        run: |
+          mkdir -p "$RUNNER_TEMP/babashka"
+          curl --fail --silent --show-error --location \
+            "https://github.com/babashka/babashka/releases/download/v${BB_VERSION}/babashka-${BB_VERSION}-linux-amd64-static.tar.gz" \
+            --output "$RUNNER_TEMP/babashka.tar.gz"
+          tar -xzf "$RUNNER_TEMP/babashka.tar.gz" -C "$RUNNER_TEMP/babashka" bb
+          echo "$RUNNER_TEMP/babashka" >> "$GITHUB_PATH"
+      - name: Test both readers and message validators
+        run: |
+          bb --version
+          bb --classpath .github/agents/protocol tests/read_edn_test.clj
+          python -B -m unittest discover -s tests -v

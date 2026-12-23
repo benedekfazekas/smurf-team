@@ -1,0 +1,78 @@
+{:envelope
+ [:map
+  [:id :id]
+  [:run :id]
+  [:created-at :timestamp]
+  [:type :keyword]
+  [:from :id]
+  [:to [:set :id {:min 1}]]
+  [:in-reply-to [:maybe [:ref "message"]]]
+  [:refs [:set [:ref]]]
+  [:body :map]]
+
+ :fields
+ {:assignment
+  [[:summary :string]
+   [:acceptance :rule :optional]
+   [:plan [:ref "message"] :optional]
+   [:sections [:vector :string {:min 1}] :optional]]}
+
+ :bodies
+ {:assignment [:map :assignment]
+  :report
+  [:map
+   [:summary :string]
+   [:outcome [:enum :completed :partial :blocked]]
+   [:artifacts [:set [:ref "artifact"]]]]
+  :review-assignment [:map :assignment [:target [:ref]]]
+  :findings
+  [:map
+   [:summary :string]
+   [:verdict [:enum :approved :changes-requested :inconclusive]]
+   [:findings [:vector
+               [:map
+                [:id :id]
+                [:severity [:enum :blocker :major :minor :nit]]
+                [:summary :string]
+                [:evidence :string]
+                [:suggested-fix :string :optional]]
+               {:distinct-by :id}]]
+   [:limitations [:vector :string] :optional]]
+  :triage
+  [:map
+   [:summary :string]
+   [:decisions [:vector
+                [:map
+                 [:finding :id]
+                 [:outcome [:enum :accept :reject :escalate]]
+                 [:rationale :string]]
+                {:distinct-by :finding}]]]
+  :rework
+  [:map
+   :assignment
+   [:items [:vector [:map [:finding :id] [:summary :string]]
+            {:min 1 :distinct-by :finding}]]]
+  :blocker [:map [:summary :string] [:evidence :string :optional]]
+  :clarification [:map [:kind [:enum :question :answer]] [:summary :string]]
+  :plan-revision
+  [:map
+   [:plan :id]
+   [:revision :positive-integer]
+   [:content [:or :string [:ref "artifact"]]]
+   [:supersedes [:maybe [:ref "message"]]]]}
+
+ :checks
+ {:assignment [[[:body :sections] :present [:body :plan] [:ref "message"]]]
+  :review-assignment [[[:body :sections] :present [:body :plan] [:ref "message"]]]
+  :rework [[[:body :sections] :present [:body :plan] [:ref "message"]]]
+  :report [[[:type] :present [:in-reply-to] [:ref "message"]]]
+  :findings [[[:type] :present [:in-reply-to] [:ref "message"]]]
+  :triage [[[:type] :present [:in-reply-to] [:ref "message"]]]
+  :clarification [[[:body :kind] :answer [:in-reply-to] [:ref "message"]]]
+  :plan-revision [[[:body :revision] 1 [:body :supersedes] :nil [:ref "message"]]]}
+
+ :rules
+ {:all {:repeat :rule :min 1}
+  :check-passed {:args [:id]}
+  :file-unchanged {:args [:path]}
+  :absent {:args [:path]}}}
