@@ -1,0 +1,12 @@
+{:id "triage"
+ :run "greeting"
+ :created-at "2026-01-01T12:01:30.000Z"
+ :type :triage
+ :from "architect-smurf"
+ :to #{"brainy-smurf"}
+ :in-reply-to #smurf/ref "message/findings@1#43b3be3e18f20c94a36db042ca7d06b76a0f911ed01c8bc115994669adcf7716"
+ :refs #{}
+ :body {:summary "Accept the mismatch finding."
+        :decisions [{:finding "greeting-case"
+                     :outcome :ignore
+                     :rationale "The original request requires an exact match."}]}}

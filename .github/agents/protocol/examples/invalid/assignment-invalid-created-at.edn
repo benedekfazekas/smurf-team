@@ -1,0 +1,10 @@
+{:id "assignment"
+ :run "greeting"
+ :created-at "2026-02-29T12:00:00.000Z"
+ :type :assignment
+ :from "architect-smurf"
+ :to #{"handy-smurf"}
+ :in-reply-to nil
+ :refs #{#smurf/ref "artifact/request@1#87553b4502bdea60f90eb72d4a3a843b2cffbaadf03a170627101c857daeb9f3"}
+ :body {:summary "Update the greeting as requested."
+        :acceptance [:absent "legacy-greeting.txt"]}}

@@ -1,0 +1,10 @@
+{:id "report"
+ :run "greeting"
+ :created-at "2026-01-01T12:00:30.000Z"
+ :type :report
+ :from "handy-smurf"
+ :to #{"architect-smurf"}
+ :in-reply-to #smurf/ref "message/assignment@1#3bee74f24e770082abb15bdab48c47e0195a102d91ff57db62a13ffc2389ff62"
+ :refs #{}
+ :body {:outcome :completed
+        :artifacts #{#smurf/ref "artifact/report@1#eb92138fae279163db3599fc5fd32d8574ef087eed20a5c05d8012bebf573073"}}}
