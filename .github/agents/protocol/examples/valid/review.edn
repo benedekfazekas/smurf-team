@@ -1,0 +1,11 @@
+{:id "review"
+ :run "greeting"
+ :created-at "2026-01-01T12:00:31.000Z"
+ :type :review-assignment
+ :from "architect-smurf"
+ :to #{"grouchy-smurf"}
+ :in-reply-to #smurf/ref "message/report@1#f3165ba97d6a3558eb1068ca22b9c7dea37104b74eb7e3412585f3ef85f79650"
+ :refs #{#smurf/ref "artifact/request@1#87553b4502bdea60f90eb72d4a3a843b2cffbaadf03a170627101c857daeb9f3"
+         #smurf/ref "message/assignment@1#3bee74f24e770082abb15bdab48c47e0195a102d91ff57db62a13ffc2389ff62"}
+ :body {:summary "Review the greeting against the original request."
+        :target #smurf/ref "artifact/report@1#eb92138fae279163db3599fc5fd32d8574ef087eed20a5c05d8012bebf573073"}}

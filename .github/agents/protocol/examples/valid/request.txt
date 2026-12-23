@@ -1,0 +1,2 @@
+Change the greeting to say "Hello, smurfs!" exactly.
+Remove legacy-greeting.txt if it exists.

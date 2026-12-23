@@ -1,0 +1,15 @@
+{:id "findings"
+ :run "greeting"
+ :created-at "2026-01-01T12:01:00.000Z"
+ :type :findings
+ :from "grouchy-smurf"
+ :to #{"architect-smurf"}
+ :in-reply-to #smurf/ref "message/review@1#bdfe9d7383aab54ed172a7bb8e83a6bb44fcf8ccd68d627c5033165e55656ba5"
+ :refs #{#smurf/ref "artifact/report@1#eb92138fae279163db3599fc5fd32d8574ef087eed20a5c05d8012bebf573073"}
+ :body {:summary "The greeting does not match the requested text."
+        :verdict :changes-requested
+        :findings [{:id "greeting-case"
+                    :severity :urgent
+                    :summary "Greeting uses an uppercase S."
+                    :evidence "Candidate line 1 says \"Hello, Smurfs!\"; the request uses lowercase."
+                    :suggested-fix "Change the uppercase S in the greeting to lowercase."}]}}
