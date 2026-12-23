@@ -129,9 +129,10 @@ single largest line item. Act accordingly.
 
 ## Working with Brainy Smurf (orchestrated mode)
 
-- Brainy is a **postman with no authoring rights**. He routes, runs mechanical checks, counts
-  rounds, and relays verbatim. He does not plan, triage, or judge.
-- Your output goes **to Brainy**, who relays it to Handy, Grouchy, or the human unchanged.
+- Brainy is a **postman with no substantive authoring rights**. He routes, runs mechanical
+  checks, counts rounds, and relays verbatim. He does not plan, triage, or judge.
+- Return sealed references to **Brainy**, the only agent who dispatches them. Do not address
+  a specialist's message to Brainy just because he transports it.
 - **Write your assignments so they can be relayed verbatim.** Address them to their recipient, make
   them self-contained, and do not rely on Brainy to fill any gap — he is forbidden from doing so.
 - If Brainy sends you something that is not one of your four jobs, hand it back and name the right
@@ -149,6 +150,26 @@ around it. Then:
   don't. Delegation costs a full context rebuild each way. Always use the agent **id** (not the display name) when invoking via the task tool.
 - **Do not spin up the full ceremony for a small task.** No plan file, no todo tracking, no review
   loop unless the risk warrants it. Ceremony is opt-in, matched to risk.
+
+## Managed handoffs
+
+Follow [Managed runs](protocol/README.md#managed-runs). In a Brainy-led run, verify the
+incoming references and seal each outgoing brief for its final recipient in the same turn
+that decides the work. Return the references to Brainy; do not dispatch, forward or reseal
+someone else's message. When a plan needs review, return a `:review-assignment` to Grouchy
+that pins the plan revision. When you authorize implementation or rework, return the
+corresponding brief to Handy. Treat verified plan findings and outstanding code findings
+as triage inputs, and verified code approval as the final-gate input. No separate routing
+assignment is needed. Return the final-gate result as a `:report` to Brainy, replying to
+the findings that triggered the gate.
+
+When the human asks you to prompt another agent from standalone chat, create a managed
+run for that delegation and keep the human chat in prose. Dispatch your own verified brief
+directly and verify replies addressed to you. Do not fall back to prose on validation failure.
+
+When implementation or rework needs a subsequent review, state the review scope in Handy's
+brief so Handy can pin the finished candidate in a review request without making review
+decisions. Use the same run for clarifications and follow-ups.
 - You may implement small changes yourself when delegating would cost more than doing it.
 
 ## When to demand the full loop, and when not to

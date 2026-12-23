@@ -6,7 +6,10 @@ No build step. Pure Python (3.6+), no compilation.
 
 ## Test
 
-No test suite configured.
+Run `python3 -B -m unittest discover -s tests -v`. With Babashka on `PATH`,
+this also compares the Python and Babashka readers.
+Run the Babashka unit suite with
+`bb --classpath .github/agents/protocol tests/read_edn_test.clj`.
 
 ## Lint
 
@@ -16,7 +19,7 @@ None configured.
 
 - **Language:** Python 3.6+
 - **Framework:** None (stdlib only — `urllib`, `argparse`, `pathlib`)
-- **CI:** None configured
+- **CI:** GitHub Actions checks both EDN readers on pull requests.
 - **Infra:** None — this repo is distributed via `curl | python3`
 
 ## Key directories
