@@ -3,6 +3,7 @@
 
 Also reads the Brainy Smurf run_log from the per-session DB (when present)
 and prints the orchestration workflow alongside the token/time report.
+Runtime usage is grouped by model; models do not identify agent roles.
 
 Usage:
     python3 .github/agents/session_cost.py                    # last 10 sessions

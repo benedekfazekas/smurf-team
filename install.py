@@ -2,7 +2,7 @@
 """
 Smurf Team installer.
 
-Copies the Copilot agent files into the current git repository.
+Copies the Copilot agents and model defaults extension into the current git repository.
 
 Usage:
   python3 install.py
@@ -34,6 +34,9 @@ FILES = [
     ".github/agents/protocol/validate_message.clj",
     ".github/agents/protocol/handoff.py",
     ".github/agents/protocol/README.md",
+    ".github/extensions/smurf-models/extension.mjs",
+    ".github/extensions/smurf-models/acp.mjs",
+    ".github/extensions/smurf-models/policy.mjs",
     ".github/skills/summarize-session/SKILL.md",
     ".github/instructions/caveman.instructions.md",
 ]
@@ -134,7 +137,9 @@ def install(force: bool) -> None:
         print("       copilot --agent papa-smurf")
         print("  2. Review and commit the generated AGENTS.md.")
         print("  3. Start work:  copilot --agent brainy-smurf")
-        print("     or see .github/agents/README.md for the full usage guide.")
+        print("     For child model defaults:  copilot --experimental --agent brainy-smurf")
+        print("     This saves experimental mode. Trust the project and approve smurf-models.")
+        print("     See .github/agents/README.md for the full usage guide.")
 
 
 def main() -> None:

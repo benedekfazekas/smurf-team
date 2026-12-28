@@ -1,12 +1,14 @@
 # Install Smurf Team
 
-Adds four Copilot custom agents — Brainy, Architect, Handy, and Grouchy — to any existing GitHub repository.
+Adds the five Smurf custom agents and their session model defaults extension to an existing GitHub repository.
 
 ## Prerequisites
 
 - Python 3.6+
 - A GitHub repository (local clone with `.git` present)
 - GitHub Copilot with agent support (Copilot Pro or Enterprise)
+- For model defaults: `copilot` on `PATH` and Copilot CLI with ACP and project extensions
+  (API version used here: CLI 1.0.129)
 
 ## Install
 
@@ -35,7 +37,7 @@ Fully equivalent to Option 1; `cp` overwrites instead of `--force`:
 rm -rf /tmp/smurf-team
 git clone --depth 1 https://github.com/benedekfazekas/smurf-team.git /tmp/smurf-team
 mkdir -p .github
-cp -r /tmp/smurf-team/.github/agents /tmp/smurf-team/.github/instructions .github/
+cp -r /tmp/smurf-team/.github/agents /tmp/smurf-team/.github/extensions /tmp/smurf-team/.github/instructions .github/
 ```
 
 ### Option 3 — Branch testing
@@ -58,21 +60,23 @@ Without it, the installer always pulls from `main` regardless of where `install.
 The installer transfers files only over verified TLS and aborts if verification fails — it will
 never proceed with an unverified connection. The files it writes are AI agent instructions for a
 Copilot agent with shell access; treat them with the same scrutiny you would apply to any
-third-party dependency.
+third-party dependency. The model defaults extension runs local JavaScript when enabled.
 
 ## What gets installed
 
 ```
 .github/agents/
   papa-smurf.agent.md          ← onboarding agent (run once after install)
-  brainy-smurf.agent.md        ← orchestrator (cheap model, routes everything)
-  architect-smurf.agent.md     ← architect (expensive, plans + gates)
+  brainy-smurf.agent.md        ← orchestrator (routes everything)
+  architect-smurf.agent.md     ← architect (plans + gates)
   handy-smurf.agent.md         ← developer (implements)
   grouchy-smurf.agent.md       ← reviewer (tester + technical writer)
   README.md                    ← team playbook
   session_cost.py              ← token/cost reporting tool
   protocol/read_edn.py          ← EDN checker (uses Babashka if available, otherwise Python)
   protocol/read_edn.clj         ← optional Babashka reader backend
+.github/extensions/
+  smurf-models/                 ← session-only child model defaults from ACP
 .github/skills/
   summarize-session/SKILL.md    ← current-session summary and optional log append
 .github/instructions/
@@ -90,6 +94,11 @@ copilot --agent papa-smurf
 ```
 
 When the session opens, say **`La la la!`** — Papa Smurf starts onboarding immediately.
+
+For child model defaults, start Copilot with extensions enabled (e.g.
+`copilot --experimental --agent brainy-smurf`), trust the project, and approve the `smurf-models`
+extension. `--experimental` saves that CLI preference. Without the extension, Copilot chooses
+all models as usual. On upgrade, use `--force` to replace old agent files that still pin models.
 
 ## Usage
 
