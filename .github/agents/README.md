@@ -17,9 +17,12 @@ and constant**.
 ### Session model defaults
 
 The `smurf-models` project extension reads the live Copilot ACP catalog once at startup. It
-applies defaults only to child Smurfs, whether Brainy or the human leads. The foreground
-model remains Copilot's choice, including the saved choice or `--model`; any foreground
-recommendation is informational.
+applies defaults to child Smurfs, whether Brainy or the human leads. At startup, the
+foreground model remains Copilot's choice, including the saved choice or `--model`.
+Once the extension is ready, switching to a Smurf with `/agent` applies that Smurf's
+recommended model to the current session, even if a different model was selected earlier.
+Use `/model` after switching to override it. The extension doesn't switch models for
+non-Smurf selections.
 
 The newest major is determined before cost filtering. Architect and Grouchy prefer the newer
 numeric version within the same cost band. Handy and Papa prefer the lower band and can share
