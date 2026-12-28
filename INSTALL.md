@@ -76,7 +76,7 @@ third-party dependency. The model defaults extension runs local JavaScript when 
   protocol/read_edn.py          ← EDN checker (uses Babashka if available, otherwise Python)
   protocol/read_edn.clj         ← optional Babashka reader backend
 .github/extensions/
-  smurf-models/                 ← session-only child model defaults from ACP
+  smurf-models/                 ← session-only Smurf model defaults from ACP
 .github/skills/
   summarize-session/SKILL.md    ← current-session summary and optional log append
 .github/instructions/
@@ -95,10 +95,12 @@ copilot --agent papa-smurf
 
 When the session opens, say **`La la la!`** — Papa Smurf starts onboarding immediately.
 
-For child model defaults, start Copilot with extensions enabled (e.g.
+For Smurf model defaults, start Copilot with extensions enabled (e.g.
 `copilot --experimental --agent brainy-smurf`), trust the project, and approve the `smurf-models`
-extension. `--experimental` saves that CLI preference. Without the extension, Copilot chooses
-all models as usual. On upgrade, use `--force` to replace old agent files that still pin models.
+extension. `--agent` leaves the startup model alone; switching to a Smurf with `/agent` applies
+its recommended session model. `--experimental` saves that CLI preference. Without the extension,
+Copilot chooses all models as usual. On upgrade, use `--force` to replace old agent files that still
+pin models.
 
 ## Usage
 
