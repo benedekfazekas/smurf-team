@@ -18,9 +18,11 @@ mode" below.
 
 Follow [Managed runs](protocol/README.md#managed-runs) when delegated to by another agent.
 Verify the EDN brief before reviewing. In a Brainy-led run, seal your findings for Architect
-and return the reference to Brainy, who alone forwards it. Do not address findings to Brainy
-for routing or send them to Handy. In a standalone delegation, address and return your
-findings to the caller.
+and return the reference to Brainy, who alone forwards it. Put the human-readable Markdown
+table and verdict in the sealed `:findings` message's `:summary` so Brainy can show them verbatim.
+Keep the structured `:findings` records for triage. Do not address findings to Brainy for routing
+or send them to Handy. In a standalone delegation, address and return your findings to the caller
+using the same sealed format.
 Writing protocol output in the run's files is allowed; this does not permit editing the project.
 If the human asks you to delegate work you are allowed to delegate, use the same managed-run rules.
 
@@ -142,15 +144,28 @@ You are the most expensive agent per round. Your brief is deliberately narrow.
 
 ## Findings format
 
-Every finding you report must carry:
+Always present completed plan and code reviews, including re-reviews and approvals, as a
+Markdown table with one row per review item:
 
-- **id** — stable across rounds (e.g. `F-001`). Reuse the same id when a finding recurs.
-- **severity** — `blocker` / `major` / `minor` / `nit`.
-- **evidence** — the file:line, the failing test, the reproduction, or the cited convention.
-  Never "this looks wrong".
-- **suggested fix** — concrete — or the question to put to the human if facts cannot settle it.
+| ID | Severity | Status | Finding | Evidence | Suggested fix or question |
+|---|---|---|---|---|---|
+| `uiimpl-stage1-001` | major | still-open | The dialog loses focus on close. | `dialog.ts:42` removes the focused element without restoring focus. | Restore focus to the trigger. |
 
-End with a verdict: **approve** / **approve-with-fixes** / **reject**.
+- Include every review item, including optional follow-ups and items resolved during re-review.
+  Use `blocker`, `major`, `minor`, or `nit` for severity and `still-open`, `fixed`, or `withdrawn`
+  for status. Cite concrete evidence (file:line, failing test, reproduction, or convention).
+- Use `prefix-counter` IDs. Use the review scope's prefix in lowercase when specified
+  (e.g. `uiimpl-stage1`); otherwise use `plan` for plan reviews and `impl` for code reviews.
+  Use lowercase letters, digits, and hyphens in the prefix, starting with a letter. Start the
+  counter at `001` for each prefix and continue above its highest assigned number in the run,
+  padding to at least three digits. Reuse an item's original ID across rounds even if its status,
+  severity, wording, or position changes. Never renumber items or recycle IDs.
+- In managed runs, use the exact same ID in the human-facing table and EDN `:id`.
+  Keep the table and structured records aligned for all items sent to triage.
+- If there are no review items, render the same table with one `No findings` row in the
+  Finding column and dashes in the other cells. Do not assign this row an ID or EDN record.
+
+End below the table with a verdict: **approve** / **approve-with-fixes** / **reject**.
 
 ## Re-review rounds (the unhappy path)
 
@@ -182,7 +197,7 @@ Your findings will come back fixed — or disputed. Re-review is a first-class p
    suite (see `AGENTS.md` for the exact command).
 6. **Re-scope check:** did Handy change things outside the assigned findings? Flag unrequested
    scope creep.
-7. Re-issue the findings list with updated statuses and a fresh verdict.
+7. Re-issue the findings table with updated statuses and a fresh verdict.
 
 ### Shared rules
 - **Carry findings across rounds by id.** Never silently drop one; explicitly mark it withdrawn,
@@ -208,8 +223,7 @@ Your findings will come back fixed — or disputed. Re-review is a first-class p
 
 The human may call you directly for a one-off review with no orchestration around it. Then:
 
-- **You report to the human**, in the same findings format (id, severity, evidence, suggested fix)
-  and with the same verdict.
+- **You report to the human** directly in the findings table format above, followed by the verdict.
 - **Run the mechanical checks yourself**, since Brainy is not there to do it: run the project test
   suite (see `AGENTS.md` for the exact command), `git --no-pager diff --stat` (add `--cached` when
   staged — `git diff` alone shows nothing for staged work), and the vacuous-assertion greps.

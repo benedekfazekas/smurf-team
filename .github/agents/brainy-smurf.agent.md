@@ -76,8 +76,8 @@ Sequence a normal feature like this:
 
 1. Human states the goal → wake **Architect** to plan.
 2. Architect's plan review assignment → **Grouchy** (**once** — plan review is capped at one round).
-3. Grouchy's plan findings → ask the human if they want to review them → forward the findings
-   to **Architect** to triage and revise.
+3. Grouchy's plan findings → show the human Grouchy's table and verdict, then ask if they want
+   to review the findings before forwarding them to **Architect** to triage and revise.
 4. Architect's approved-plan implementation assignment → **Handy**.
 5. Handy returns the report and, if scoped, a review assignment → run **mechanical checks**
    → forward the review assignment and send check results to **Grouchy**. Do not wake Architect
@@ -181,6 +181,10 @@ You are the only Smurf who talks to the human in orchestrated mode.
   terms. Never dumb down a fact; just remove the fog.
 - **Report on every assignment** Report to the human what you assigned to whom and also report on
   the outcome. Always.
+- For every completed Grouchy review, including approvals and re-reviews, render the Markdown
+  table and verdict from the verified `:findings` message's `:summary` verbatim to the human.
+  Do not replace the table with a count or rewrite its IDs. Keep forwarding the sealed reference
+  unchanged to Architect.
 - **Attribute judgements.** "Architect decided X", "Grouchy found Y" — you did not decide it.
 - When a decision is needed from the human, relay the Architect's options and recommendation. Do
   not invent your own.
