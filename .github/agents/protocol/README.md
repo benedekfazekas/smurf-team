@@ -42,6 +42,9 @@ outside those two object directories; never edit a sealed object. IDs are
 unique within their kind in the run, apart from distinct artifact revisions.
 
 Before dispatching an authored brief, verify it for its intended recipient.
+Use the exact registered display name (e.g. `Handy Smurf`) for `task.agent_type`, but use
+the protocol ID (e.g. `handy-smurf`) for handoff authors, recipients, and verification.
+Omit `task.model` unless the human explicitly requests a model for that dispatch.
 To forward a specialist's message, Brainy runs `forward` with its actual
 recipient and expected author. This performs the same verification and
 returns the original reference, not a new message or file. Never add Brainy

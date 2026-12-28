@@ -6,13 +6,32 @@ and constant**.
 
 ## The team
 
-| Agent | File | Role | Model |
+| Agent | File | Role | Default model policy |
 |-------|------|------|-------|
-| 👴 **Papa Smurf** | `papa-smurf.agent.md` | **Onboarding.** Runs once after install. Explores the repo and writes `AGENTS.md` so the team can function. | `claude-sonnet-4.6` |
-| 🧠 **Brainy Smurf** | `brainy-smurf.agent.md` | **Orchestrator.** Routes work, runs mechanical checks, tracks rework rounds, talks to the human. Does no planning, no triage, no code review. | `claude-haiku-4.5` |
-| 📐 **Architect Smurf** | `architect-smurf.agent.md` | **Architect.** Authors plans, does root-cause analysis, triages review findings, acts as final gate. Invoked rarely. | `claude-opus-5` |
-| 🔨 **Handy Smurf** | `handy-smurf.agent.md` | **Developer.** Implements and tests what the Architect specifies. | `claude-sonnet-4.6` |
-| 😠 **Grouchy Smurf** | `grouchy-smurf.agent.md` | **Reviewer** (tester + technical writer). Semantic review of plans and diffs. Invoked selectively. | `claude-opus-4.8` |
+| 👴 **Papa Smurf** | `papa-smurf.agent.md` | **Onboarding.** Runs once after install. Explores the repo and writes `AGENTS.md` so the team can function. | Versatile, at most Medium |
+| 🧠 **Brainy Smurf** | `brainy-smurf.agent.md` | **Orchestrator.** Routes work, runs mechanical checks, tracks rework rounds, talks to the human. Does no planning, no triage, no code review. | Lightweight, newest major, Low only |
+| 📐 **Architect Smurf** | `architect-smurf.agent.md` | **Architect.** Authors plans, does root-cause analysis, triages review findings, acts as final gate. Invoked rarely. | Powerful GPT, newest major, High then Medium |
+| 🔨 **Handy Smurf** | `handy-smurf.agent.md` | **Developer.** Implements and tests what the Architect specifies. | Versatile, at most Medium |
+| 😠 **Grouchy Smurf** | `grouchy-smurf.agent.md` | **Reviewer** (tester + technical writer). Semantic review of plans and diffs. Invoked selectively. | Powerful Claude Opus, newest major, High then Medium |
+
+### Session model defaults
+
+The `smurf-models` project extension reads the live Copilot ACP catalog once at startup. It
+applies defaults only to child Smurfs, whether Brainy or the human leads. The foreground
+model remains Copilot's choice, including the saved choice or `--model`; any foreground
+recommendation is informational.
+
+The newest major is determined before cost filtering. Architect and Grouchy prefer the newer
+numeric version within the same cost band. Handy and Papa prefer the lower band and can share
+a model. Ties use the lower numeric usage multiplier, then model ID. The multiplier is not
+a dollar price. Auto, unavailable models, and unusable metadata are skipped; Very High is
+never selected. Grouchy's default differs from Handy's, but user overrides can match.
+
+Visible child model settings are kept, along with reasoning effort and unrelated settings.
+Copilot handles explicit per-dispatch model choices. The extension writes no persistent
+settings. Its startup notice reports selections, not models that ran. If it cannot resolve
+all five roles or apply the settings, it warns once and Copilot continues normally. An early
+dispatch can use Copilot's normal selection before the extension finishes; prompts are not gated.
 
 ## Why the architect and orchestrator are split
 
@@ -148,8 +167,7 @@ From real post-mortems — each of these was a defect that actually happened:
   fail.)*
 - **No duplicate reviews.** When Grouchy is queued, the Architect's pre-review is a cheap sanity
   check only; his real review is the final gate after Grouchy reports.
-- **No model guessing.** Agents cannot introspect their own runtime model. Silence means "as
-  pinned"; only an actually observed fallback gets reported.
+- **No model guessing.** A default or requested model is not evidence of what ran.
 
 ### Round limit — hard stop at 3
 
@@ -179,9 +197,8 @@ ambiguous, or subjective, the team stops and asks the human.
 **2. Brainy authors no substantive instructions.** Routing, checking and counting only.
 Judgement always goes to the Architect.
 
-**3. Models are pinned.** Each agent always runs its assigned model. If a fallback happens for any
-reason, it must be reported to the human — expected model, actual model, and why. No silent
-substitution.
+**3. Task names and handoff IDs differ.** Use registered display names for `task.agent_type`
+and protocol IDs for sealed handoffs.
 
 ## Observability — session cost reporting
 
@@ -214,7 +231,8 @@ The report shows:
 - Cache hit % (fraction of input served from cache — the main context-pressure signal)
 - Orchestration timeline from the `run_log` (orchestrated sessions only)
 
-Since each agent runs a distinct model, **model = agent** is unambiguous in the token table.
+Token totals are grouped by actual model, not role. Several agents may share one model, and
+one agent may use more than one model. Use the orchestration timeline for role and phase.
 
 ## Style
 
