@@ -18,7 +18,7 @@
    [:sections [:vector :string {:min 1}] :optional]]}
 
  :bodies
- {:assignment [:map :assignment]
+ {:assignment [:map :assignment [:requirements [:ref "message"] :optional]]
   :report
   [:map
    [:summary :string]
@@ -54,11 +54,16 @@
             {:min 1 :distinct-by :finding}]]]
   :blocker [:map [:summary :string] [:evidence :string :optional]]
   :clarification [:map [:kind [:enum :question :answer]] [:summary :string]]
+  :requirements-approval
+  [:map
+   [:brief [:ref "artifact"]]
+   [:evidence [:ref "artifact"]]]
   :plan-revision
   [:map
    [:plan :id]
    [:revision :positive-integer]
    [:content [:or :string [:ref "artifact"]]]
+   [:requirements [:ref "message"] :optional]
    [:supersedes [:maybe [:ref "message"]]]]}
 
  :checks

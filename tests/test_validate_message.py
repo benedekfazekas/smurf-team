@@ -105,6 +105,18 @@ class MessageSchemaTest(unittest.TestCase):
              "[:body :supersedes]"),
         ])
 
+    def test_requirements_approval_and_pins(self):
+        approval = '#smurf/ref "artifact/approval@1#' + "c" * 64 + '"'
+        plan = '{:plan "build" :revision 1 :content "Plan." :supersedes nil'
+        self.check_sources([
+            (message("requirements-approval", f"{{:brief {ARTIFACT} :evidence {approval}}}"), None),
+            (message("requirements-approval", f"{{:brief {ARTIFACT}}}"), "[:body :evidence]"),
+            (message("requirements-approval", f"{{:brief {REPLY} :evidence {approval}}}"), "[:body :brief]"),
+            (message("assignment", f'{{:summary "Plan." :requirements {REPLY}}}'), None),
+            (message("assignment", f'{{:summary "Plan." :requirements {ARTIFACT}}}'), "[:body :requirements]"),
+            (message("plan-revision", plan + f" :requirements {REPLY}}}"), None),
+        ])
+
     def test_envelope_and_local_constraints(self):
         finding = '{:id "case" :severity :major :summary "Case." :evidence "Mismatch."}'
         self.check_sources([

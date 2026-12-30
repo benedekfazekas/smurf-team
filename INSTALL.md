@@ -68,6 +68,7 @@ third-party dependency. The model defaults extension runs local JavaScript when 
 .github/agents/
   papa-smurf.agent.md          ← onboarding agent (run once after install)
   brainy-smurf.agent.md        ← orchestrator (routes everything)
+  dreamy-smurf.agent.md        ← optional requirements discovery before planning
   architect-smurf.agent.md     ← architect (plans + gates)
   handy-smurf.agent.md         ← developer (implements)
   grouchy-smurf.agent.md       ← reviewer (tester + technical writer)
@@ -107,10 +108,16 @@ pin models.
 ```bash
 copilot --agent papa-smurf       # run once after install — generates AGENTS.md
 copilot --agent brainy-smurf     # full orchestrated workflow
+copilot --agent dreamy-smurf     # explore requirements directly before planning
 copilot --agent architect-smurf  # design question or diagnosis only
 copilot --agent handy-smurf      # small, well-scoped implementation
 copilot --agent grouchy-smurf    # one-off review
 ```
+
+If discovery is needed, talk to Dreamy directly, approve an exact brief revision,
+then bring it to Brainy for planning. For a clear request, start with Brainy.
+Dreamy's session default is the newest Versatile Claude Sonnet model at most
+Medium when one is available. Startup `--agent` still leaves the foreground model to Copilot.
 
 Inside an existing Copilot session:
 

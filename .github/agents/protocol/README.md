@@ -84,6 +84,34 @@ dispatches agents, evaluates acceptance rules, or authenticates identities.
 `forward --by` checks the declared relay role, not the caller's identity;
 the Brainy-only dispatch rule is enforced by agent instructions.
 
+### Optional requirements discovery
+
+The human talks directly with Dreamy before planning, outside the managed run.
+If discovery is unnecessary, route the original request as usual. If discovery
+was used, do not start planning until the human explicitly approves an exact
+brief revision. A draft, an unresolved approval blocker, or silence is not
+approval. The human can bring the approved text back from Dreamy's conversation;
+Dreamy does not need to create or deliver a managed message.
+
+Brainy keeps the original request and later clarifications as separate sources.
+Seal the exact approved brief as an artifact and seal verbatim evidence that
+ties the human's approval to that revision (for example, the brief reference
+shown to the human and their explicit confirmation). If earlier approval
+cannot be tied to the imported text, ask the human to confirm the sealed
+revision. Record the two artifact references in a `:requirements-approval`
+addressed to Architect. This is an intake record, not a rewrite or an approval
+by Brainy. Pin it as `:requirements` on the planning `:assignment`, with the
+original request in `:refs`. Architect verifies the assignment and sources,
+and pins the same `:requirements` reference on the resulting `:plan-revision`.
+
+If requirements conflict with the original request or cannot be met, stop the
+affected planning and ask the human through Brainy. Changed brief content
+requires explicit approval and a new sealed approval record; existing
+assignments and plans remain pinned to their old sources. Handoff verification
+checks the reference kind, message type, and exact bytes of dependencies. It
+does not establish who gave approval or whether the evidence authorizes the
+brief; the workflow checks that before planning.
+
 ## EDN subset
 
 - Input is UTF-8 without a BOM and contains exactly one value. A message's value
@@ -169,7 +197,7 @@ vector named in the table may be empty unless marked nonempty.
 
 | `:type` | Body |
 |---|---|
-| `:assignment` | `:summary`; optional `:acceptance` (rule), `:plan` (`message` reference to the approved `:plan-revision`), and `:sections` (nonempty vector of exact section names, only with `:plan`). |
+| `:assignment` | `:summary`; optional `:acceptance` (rule), `:plan` (`message` reference to the approved `:plan-revision`), `:sections` (nonempty vector of exact section names, only with `:plan`), and `:requirements` (`message` reference to `:requirements-approval`, for planning). |
 | `:report` | `:summary`, `:outcome` (`:completed`, `:partial`, or `:blocked`), `:artifacts` (set of `artifact` references to outputs). |
 | `:review-assignment` | `:summary`, `:target` (exact reference to what is reviewed, either kind); optional `:acceptance` (rule), `:plan` and `:sections` as in `:assignment`. |
 | `:findings` | `:summary`, `:verdict` (`:approved`, `:changes-requested`, or `:inconclusive`), `:findings` (vector of finding records, defined below); optional `:limitations` (vector of strings). |
@@ -177,7 +205,8 @@ vector named in the table may be empty unless marked nonempty.
 | `:rework` | Same fields as `:assignment`, plus `:items` (nonempty vector of `{:finding id :summary string}` with the action to take). |
 | `:blocker` | `:summary`; optional `:evidence` (string). Use prose to identify an unavailable reference rather than declaring it a dependency. |
 | `:clarification` | `:kind` (`:question` or `:answer`), `:summary` (the question or answer verbatim); an answer replies to the exact question. |
-| `:plan-revision` | `:plan` (stable logical plan ID), `:revision` (positive integer, starting at `1`), `:content` (plan text or an `artifact` reference), `:supersedes` (`nil` for revision `1`, otherwise a `message` reference to the previous revision of the same plan). |
+| `:requirements-approval` | `:brief` and `:evidence` (`artifact` references to the exact approved brief and human approval evidence, respectively). |
+| `:plan-revision` | `:plan` (stable logical plan ID), `:revision` (positive integer, starting at `1`), `:content` (plan text or an `artifact` reference), `:supersedes` (`nil` for revision `1`, otherwise a `message` reference to the previous revision of the same plan); optional `:requirements` (`message` reference to `:requirements-approval`). |
 
 A finding record requires `:id`, `:severity` (`:blocker`, `:major`, `:minor`,
 or `:nit`), `:summary`, and `:evidence`. It may include `:suggested-fix`

@@ -1,5 +1,6 @@
 const COSTS = ["low", "medium", "high", "very_high"];
 const [LOW, MEDIUM, HIGH] = [0, 1, 2];
+const DREAMY = "Dreamy Smurf";
 
 function candidate(entry) {
     const { modelId: id, description, _meta: meta } = entry ?? {};
@@ -33,13 +34,21 @@ function cheaper(a, b) {
     return a.multiplier - b.multiplier || (a.id < b.id ? -1 : Number(a.id > b.id));
 }
 
+function lowerCost(a, b) {
+    return a.cost - b.cost || cheaper(a, b);
+}
+
+function versatile(models, compare = lowerCost) {
+    return models.filter(m => m.role === "Versatile" && m.cost <= MEDIUM)
+        .sort(compare)[0];
+}
+
 export function resolveDefaults(catalog) {
     if (!Array.isArray(catalog)) throw new Error("ACP catalog is missing");
     const models = catalog.map(candidate).filter(Boolean);
     const brainy = newestMajor(models.filter(m => m.role === "Lightweight" && m.id.startsWith("claude-")))
         .filter(m => m.cost === LOW).sort(cheaper)[0];
-    const builder = models.filter(m => m.role === "Versatile" && m.cost <= MEDIUM)
-        .sort((a, b) => a.cost - b.cost || cheaper(a, b))[0];
+    const builder = versatile(models);
     function powerful(family, excludedId) {
         return newestMajor(models.filter(m => m.role === "Powerful" && m.id.startsWith(family)))
             .filter(m => (m.cost === HIGH || m.cost === MEDIUM) && m.id !== excludedId)
@@ -55,6 +64,9 @@ export function resolveDefaults(catalog) {
     };
     const missing = Object.keys(picks).filter(name => !picks[name]);
     if (missing.length) throw new Error(`no eligible default for ${missing.join(", ")}`);
+    const dreamy = versatile(models.filter(m => m.id.startsWith("claude-sonnet-")),
+        (a, b) => newerVersion(a.version ?? [], b.version ?? []) || lowerCost(a, b));
+    if (dreamy) picks[DREAMY] = dreamy;
     return Object.fromEntries(Object.entries(picks).map(([name, pick]) => [name, pick.id]));
 }
 
@@ -129,6 +141,7 @@ export async function applyDefaults(session, loadCatalog) {
     } catch {
         // Foreground metadata is optional; it does not affect child defaults.
     }
+    const unavailable = defaults[DREAMY] ? "" : ` No eligible default for ${DREAMY}.`;
     await session.log(`Smurf child model defaults: ${added.join("; ") || "none"}. ` +
-        `Visible child model settings kept: ${kept.join("; ") || "none"}.${recommendation}`);
+        `Visible child model settings kept: ${kept.join("; ") || "none"}.${unavailable}${recommendation}`);
 }

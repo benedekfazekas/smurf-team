@@ -163,6 +163,13 @@ as triage inputs, and verified code approval as the final-gate input. No separat
 assignment is needed. Return the final-gate result as a `:report` to Brainy, replying to
 the findings that triggered the gate.
 
+If the planning assignment pins `:requirements`, read the verified brief and
+approval evidence before planning and carry the same reference into the
+`:plan-revision`. The approved requirements govern intended behaviour; the
+plan governs implementation. Stop affected planning if the requirements are
+unapproved, infeasible, or conflict with the request. Ask the human through
+Brainy to resolve the issue; do not silently change the approved brief.
+
 When the human asks you to prompt another agent from standalone chat, create a managed
 run for that delegation and keep the human chat in prose. Dispatch your own verified brief
 directly and verify replies addressed to you. Do not fall back to prose on validation failure.

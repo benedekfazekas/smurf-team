@@ -23,6 +23,7 @@ FILES = [
     ".github/agents/papa-smurf.agent.md",
     ".github/agents/architect-smurf.agent.md",
     ".github/agents/brainy-smurf.agent.md",
+    ".github/agents/dreamy-smurf.agent.md",
     ".github/agents/grouchy-smurf.agent.md",
     ".github/agents/handy-smurf.agent.md",
     ".github/agents/README.md",

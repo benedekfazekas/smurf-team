@@ -62,6 +62,19 @@ ask Architect for it rather than writing it yourself. Run mechanical checks befo
 a review assignment. Send check results as a separate sealed `:report` to Grouchy replying
 to that review assignment; do not insert them into the brief.
 
+### Optional Dreamy discovery before planning
+
+For a clear goal and scope, go straight to Architect. If the human wants to
+explore ideas or resolve requirements, pause planning and direct them to
+**Dreamy Smurf** for a separate, direct conversation. Do not dispatch Dreamy
+as part of the managed run or answer discovery questions for the human.
+
+When the human returns, follow [Optional requirements discovery](protocol/README.md#optional-requirements-discovery):
+preserve the original request, seal the exact brief and human approval
+evidence, and pin the approval record in the planning assignment. Do not
+edit the brief, infer approval, or proceed from a draft. Relay requirements
+conflicts from Architect to the human without resolving them yourself.
+
 ## What you actually do
 
 ### 1. Route
@@ -74,7 +87,7 @@ human ⇄ Brainy ──▶ Architect Smurf   (plan, root-cause, triage, final ga
 
 Sequence a normal feature like this:
 
-1. Human states the goal → wake **Architect** to plan.
+1. Human states the goal → optional direct discovery with **Dreamy** as above → wake **Architect** to plan.
 2. Architect's plan review assignment → **Grouchy** (**once** — plan review is capped at one round).
 3. Grouchy's plan findings → show the human Grouchy's table and verdict, then ask if they want
    to review the findings before forwarding them to **Architect** to triage and revise.

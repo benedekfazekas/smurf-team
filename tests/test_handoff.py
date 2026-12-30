@@ -96,6 +96,40 @@ class HandoffTest(unittest.TestCase):
         self.forward(assignment, "architect-smurf", "handy-smurf", "--reply-to", assignment,
                      error=":in-reply-to")
 
+    def test_requirements_intake_pins_brief_and_approval_evidence(self):
+        def route(object_id, body):
+            return self.authored(object_id, "brainy-smurf", "architect-smurf", "assignment", body)
+
+        no_discovery = self.seal(route("clear", '{:summary "Plan from the request."}'))
+        self.command("verify", no_discovery, "--to", "architect-smurf")
+        self.seal(route("wrong-type", f'{{:summary "Plan." :requirements {no_discovery}}}'),
+                  error=":requirements must reference a :requirements-approval")
+
+        brief = self.seal(b"REQ-001: Show the greeting.\n", "--artifact", "brief")
+        evidence = self.seal(f"Human: I approve {brief}.", "--artifact", "approval")
+        approval = self.seal(self.authored(
+            "approved", "brainy-smurf", "architect-smurf", "requirements-approval",
+            f"{{:brief {brief} :evidence {evidence}}}",
+        ))
+        assignment = self.seal(route("plan", f'{{:summary "Plan." :requirements {approval}}}'))
+        plan = self.seal(self.authored(
+            "revision", "architect-smurf", "brainy-smurf", "plan-revision",
+            f'{{:plan "build" :revision 1 :content "Plan." :supersedes nil :requirements {approval}}}',
+            reply=assignment,
+        ))
+        self.command("verify", assignment, "--to", "architect-smurf", "--from", "brainy-smurf")
+        self.command("verify", plan, "--to", "brainy-smurf", "--from", "architect-smurf")
+
+        self.seal("Unapproved edits.", "--artifact", "brief", "--revision", "2")
+        self.command("verify", plan, "--to", "brainy-smurf")
+        evidence_path = self.run_dir / "artifacts" / "approval@1"
+        evidence_bytes = evidence_path.read_bytes()
+        evidence_path.unlink()
+        self.command("verify", assignment, "--to", "architect-smurf", error="missing run object")
+        evidence_path.write_bytes(evidence_bytes)
+        (self.run_dir / "artifacts" / "brief@1").write_bytes(b"Changed after approval.")
+        self.command("verify", plan, "--to", "brainy-smurf", error="digest mismatch")
+
     def test_architect_direct_delegation_checks_address_and_reply(self):
         assignment = self.seal(self.authored(
             "small-build", "architect-smurf", "handy-smurf", "assignment", '{:summary "Build."}',

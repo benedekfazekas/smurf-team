@@ -34,6 +34,12 @@ def references(value):
             pending.extend(item)
 
 
+def check_requirements_reference(message, resolved):
+    ref = field(message, "body").get(Keyword("requirements"))
+    if ref is not None and field(resolved[ref], "type") != Keyword("requirements-approval"):
+        raise ValueError(f"{ref.id}: :requirements must reference a :requirements-approval")
+
+
 class Run:
     def __init__(self, path):
         self.path = Path(path).resolve()
@@ -77,6 +83,9 @@ class Run:
             seen[ref] = message
             if message is not None:
                 pending.extend(references(message))
+        for message in seen.values():
+            if message is not None:
+                check_requirements_reference(message, seen)
         return seen
 
     def seal(self, source, artifact=None, revision=None):
@@ -85,7 +94,7 @@ class Run:
             if revision is not None:
                 raise ValueError("--revision requires --artifact")
             message = self.message(data)
-            self.resolve(references(message))
+            check_requirements_reference(message, self.resolve(references(message)))
             kind, object_id, revision = "message", field(message, "id"), 1
         else:
             if not re.fullmatch(r"[a-z][a-z0-9-]*", artifact):

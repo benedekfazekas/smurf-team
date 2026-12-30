@@ -10,6 +10,7 @@ and constant**.
 |-------|------|------|-------|
 | 👴 **Papa Smurf** | `papa-smurf.agent.md` | **Onboarding.** Runs once after install. Explores the repo and writes `AGENTS.md` so the team can function. | Versatile, at most Medium |
 | 🧠 **Brainy Smurf** | `brainy-smurf.agent.md` | **Orchestrator.** Routes work, runs mechanical checks, tracks rework rounds, talks to the human. Does no planning, no triage, no code review. | Lightweight, newest major, Low only |
+| **Dreamy Smurf** | `dreamy-smurf.agent.md` | **Requirements discovery.** Talks directly with the human before planning when clarification is needed. | Newest Versatile Claude Sonnet at most Medium |
 | 📐 **Architect Smurf** | `architect-smurf.agent.md` | **Architect.** Authors plans, does root-cause analysis, triages review findings, acts as final gate. Invoked rarely. | Powerful GPT, newest major, High then Medium |
 | 🔨 **Handy Smurf** | `handy-smurf.agent.md` | **Developer.** Implements and tests what the Architect specifies. | Versatile, at most Medium |
 | 😠 **Grouchy Smurf** | `grouchy-smurf.agent.md` | **Reviewer** (tester + technical writer). Semantic review of plans and diffs. Invoked selectively. | Powerful Claude Opus, newest major, High then Medium |
@@ -24,16 +25,19 @@ recommended model to the current session, even if a different model was selected
 Use `/model` after switching to override it. The extension doesn't switch models for
 non-Smurf selections.
 
-The newest major is determined before cost filtering. Architect and Grouchy prefer the newer
-numeric version within the same cost band. Handy and Papa prefer the lower band and can share
-a model. Ties use the lower numeric usage multiplier, then model ID. The multiplier is not
-a dollar price. Auto, unavailable models, and unusable metadata are skipped; Very High is
-never selected. Grouchy's default differs from Handy's, but user overrides can match.
+For Brainy, Architect, and Grouchy, the newest major is determined before cost filtering.
+Architect and Grouchy prefer the newer numeric version within the same cost band. Dreamy
+filters by cost first, then prefers the newest numeric version, then the lower cost band.
+Handy and Papa prefer the lower band and can share a model. Ties use the lower numeric usage
+multiplier, then model ID. The multiplier is not a dollar price. Auto, unavailable models,
+and unusable metadata are skipped; Very High is never selected. Grouchy's default differs
+from Handy's, but user overrides can match.
 
 Visible child model settings are kept, along with reasoning effort and unrelated settings.
 Copilot handles explicit per-dispatch model choices. The extension writes no persistent
-settings. Its startup notice reports selections, not models that ran. If it cannot resolve
-all five roles or apply the settings, it warns once and Copilot continues normally. An early
+settings. Its startup notice reports selections, not models that ran. If no model
+qualifies for Dreamy, the extension reports it and still applies the other defaults.
+If it cannot resolve the five other roles or apply the settings, it warns once and Copilot continues normally. An early
 dispatch can use Copilot's normal selection before the extension finishes; prompts are not gated.
 
 ## Why the architect and orchestrator are split
@@ -61,6 +65,12 @@ The other two findings that shaped this setup:
 
 ## Flow
 
+For an unclear request, the human can talk to **Dreamy** directly before the
+managed workflow. The human approves an exact brief revision, then Brainy
+[imports it without rewriting it](protocol/README.md#optional-requirements-discovery)
+and pins it for Architect. For a clear request, skip Dreamy and go straight
+to planning.
+
 ```
 human ⇄ Brainy Smurf ──▶ Architect Smurf   (plan, root-cause, triage, final gate)
                      ──▶ Handy Smurf       (implementation, rework)
@@ -82,6 +92,7 @@ human ⇄ Brainy Smurf ──▶ Architect Smurf   (plan, root-cause, triage, fi
 
 | Work | Who |
 |---|---|
+| Requirements discovery before planning | **Dreamy**, with the human |
 | Plan, root-cause, finding triage, final gate | **Architect** |
 | Routing, round counting, todo tracking, status to human | **Brainy** |
 | `pytest`, diff scope, vacuous-assertion greps, convention greps | **Brainy** (free — keeps them off Grouchy) |
@@ -101,10 +112,11 @@ The full loop is for changes where a silent bug is expensive. It is not the defa
 
 ## Standalone mode
 
-**Architect, Handy and Grouchy can each be used directly, without orchestration.** For small tasks
+**Dreamy, Architect, Handy and Grouchy can each be used directly, without orchestration.** For small tasks
 this is the cheaper and faster path — a handoff costs a full context rebuild in each direction.
 
 ```bash
+copilot --agent dreamy-smurf      # clarify requirements and approve a brief
 copilot --agent architect-smurf   # design question, plan, or bug diagnosis
 copilot --agent handy-smurf       # small, well-scoped implementation
 copilot --agent grouchy-smurf     # one-off review
@@ -273,5 +285,5 @@ The skill writes only the narrative work summary. Token counts, cost, and timing
 truncates, or overwrites a log.
 
 Start with Brainy for anything multi-step; he pulls in the others. For a small task, call the
-specialist directly. See `AGENTS.md` in the repo root for project conventions all four agents
+specialist directly. See `AGENTS.md` in the repo root for project conventions the agents
 follow.
